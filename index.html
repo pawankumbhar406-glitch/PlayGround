@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#10131e" />
+  <title>Math Rush — दिमाग़ की रफ़्तार</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10131e;
+      --panel: #1b2030;
+      --panel-raised: #22283a;
+      --text: #f5f4ef;
+      --muted: #9da5b9;
+      --lime: #c7f36b;
+      --lime-dark: #a7d948;
+      --purple: #a997ff;
+      --line: rgba(255,255,255,.09);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 28px 18px calc(22px + var(--safe-bottom));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: "Noto Sans Devanagari", "Mangal", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(116, 95, 217, .16), transparent 34%),
+        radial-gradient(ellipse at 86% 88%, rgba(151, 200, 74, .10), transparent 30%),
+        var(--bg);
+    }
+    button { font: inherit; }
+    .app { width: min(100%, 470px); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 27px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 40px; height: 40px; display: grid; place-items: center;
+      border-radius: 13px; color: #141a0c; background: var(--lime);
+      box-shadow: 0 5px 22px rgba(199,243,107,.16);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-name { font: 800 15px/1.1 system-ui, sans-serif; letter-spacing: .12em; }
+    .brand-sub { margin-top: 4px; color: var(--muted); font: 600 10px/1 system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+    .best-chip { display: flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 99px; background: rgba(255,255,255,.035); color: var(--muted); font-size: 12px; }
+    .best-chip svg { width: 14px; height: 14px; color: var(--lime); }
+    .best-chip strong { color: var(--text); font: 700 13px system-ui, sans-serif; }
+    .intro { margin: 0 3px 20px; }
+    .eyebrow { color: var(--lime); font: 700 10px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .19em; }
+    h1 { margin: 9px 0 5px; font-size: clamp(26px, 7vw, 34px); line-height: 1.28; letter-spacing: -.035em; }
+    .intro p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .game-card {
+      position: relative; overflow: hidden; padding: 21px;
+      border: 1px solid var(--line); border-radius: 23px;
+      background: linear-gradient(145deg, rgba(35,41,59,.98), rgba(25,30,44,.98));
+      box-shadow: 0 24px 70px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .game-card::before { content: ""; position: absolute; width: 190px; height: 190px; right: -105px; top: -125px; border-radius: 50%; background: rgba(169,151,255,.11); filter: blur(2px); pointer-events: none; }
+    .stats { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat { min-width: 0; padding: 11px 8px 10px; text-align: center; border: 1px solid rgba(255,255,255,.055); border-radius: 13px; background: rgba(9,12,20,.22); }
+    .stat-label { display: block; color: var(--muted); font-size: 10px; line-height: 1.2; }
+    .stat-value { display: block; margin-top: 4px; color: var(--text); font: 750 20px/1.1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    .stat.timer .stat-value { color: var(--lime); }
+    .timer-track { height: 4px; margin: 13px 2px 0; overflow: hidden; border-radius: 9px; background: rgba(255,255,255,.08); }
+    .timer-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lime), #8edc85); transform-origin: left center; transition: width .1s linear, background .2s; }
+    .question-area { min-height: 213px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px 4px 17px; text-align: center; }
+    .question-kicker { color: var(--muted); font-size: 11px; }
+    .question { margin: 10px 0 3px; font: 750 clamp(42px, 12vw, 58px)/1.12 system-ui, sans-serif; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+    .question .operator { color: var(--purple); }
+    .hint { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .options { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .option {
+      position: relative; min-height: 58px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,.09); border-radius: 14px;
+      color: var(--text); background: rgba(255,255,255,.045); cursor: pointer;
+      font: 700 21px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+      transition: transform .12s, border-color .15s, background .15s, color .15s;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .option:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(199,243,107,.55); background: rgba(199,243,107,.08); }
+    .option:active:not(:disabled) { transform: scale(.97); }
+    .option:focus-visible, .primary:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+    .option:disabled { cursor: default; }
+    .option.correct { color: #17200c; border-color: var(--lime); background: var(--lime); }
+    .option.wrong { color: #ffe0e4; border-color: #fa7588; background: rgba(250,117,136,.18); }
+    .option-number { position: absolute; top: 7px; left: 9px; color: var(--muted); font: 600 9px/1 system-ui, sans-serif; opacity: .7; }
+    .option.correct .option-number { color: #3b4b1f; }
+    .message { min-height: 26px; display: grid; place-items: center; margin-top: 11px; color: var(--muted); font-size: 12px; text-align: center; }
+    .message.good { color: var(--lime); }
+    .message.bad { color: #ff9aa8; }
+    .primary {
+      width: 100%; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      margin-top: 5px; padding: 13px 18px; border: 0; border-radius: 14px;
+      color: #18200d; background: var(--lime); cursor: pointer;
+      font-size: 15px; font-weight: 800; box-shadow: 0 8px 22px rgba(199,243,107,.12);
+      transition: transform .12s, background .15s;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .primary:hover { background: #d3ff7e; transform: translateY(-1px); }
+    .primary:active { transform: scale(.985); }
+    .primary svg { width: 17px; height: 17px; }
+    .hidden { display: none !important; }
+    .footer { margin: 16px 3px 0; display: flex; justify-content: center; align-items: center; gap: 7px; color: #788197; font-size: 11px; }
+    .keycap { min-width: 19px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; color: #b7bed0; font: 600 10px/1 system-ui, sans-serif; text-align: center; }
+    .shake { animation: shake .28s ease-in-out; }
+    @keyframes shake { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+    @media (max-width: 380px) { body { padding-inline: 13px; } .game-card { padding: 16px; } .question-area { min-height: 190px; } .option { min-height: 55px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Math Rush">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M12 3v8M6 17l4-4 3 3 5-5M17 11h1v1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><div class="brand-name">MATH RUSH</div><div class="brand-sub">दिमाग़ का खेल</div></div>
+      </div>
+      <div class="best-chip" aria-label="आपका बेस्ट स्कोर">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01L3.27 9.35l6.03-.88L12 3Z" fill="currentColor"/></svg>
+        बेस्ट <strong id="best">0</strong>
+      </div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">सोचो तेज़. खेलो तेज़.</div>
+      <h1 id="page-title">दिमाग़ की रफ़्तार ⚡</h1>
+      <p>30 सेकंड में जितने सवाल सही कर सको — हर सही जवाब पर एक पॉइंट!</p>
+    </section>
+
+    <section class="game-card" id="game-card" aria-label="Math Rush खेल">
+      <div class="stats" aria-live="polite">
+        <div class="stat"><span class="stat-label">स्कोर</span><strong class="stat-value" id="score">0</strong></div>
+        <div class="stat"><span class="stat-label">सही जवाब</span><strong class="stat-value" id="streak">0</strong></div>
+        <div class="stat timer"><span class="stat-label">बाक़ी समय</span><strong class="stat-value"><span id="time">30</span><small style="font:600 11px system-ui,sans-serif">s</small></strong></div>
+      </div>
+      <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="timer-fill"></div></div>
+
+      <div class="question-area" aria-live="polite" aria-atomic="true">
+        <div class="question-kicker" id="question-kicker">तैयार हो?</div>
+        <div class="question" id="question">चलो खेलें!</div>
+        <p class="hint" id="hint">जोड़ से शुरू होगा, फिर गुणा भी आएगा</p>
+      </div>
+
+      <div class="options hidden" id="options" role="group" aria-label="जवाब चुनें"></div>
+      <div class="message" id="msg" role="status" aria-live="polite">सही जवाब चुनकर पॉइंट बनाओ।</div>
+      <button class="primary" id="action" type="button">
+        <span id="action-label">खेल शुरू करें</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </section>
+    <footer class="footer" id="footer"><span>कीबोर्ड से भी खेलें</span><span class="keycap">1</span><span class="keycap">2</span><span class="keycap">3</span><span class="keycap">4</span><span>या जवाब पर टैप करें</span></footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const DURATION = 30;
+      const bestKey = "math_rush_best_v1";
+      const $ = (id) => document.getElementById(id);
+      const ui = {
+        score: $("score"), streak: $("streak"), best: $("best"), time: $("time"),
+        question: $("question"), kicker: $("question-kicker"), hint: $("hint"),
+        options: $("options"), msg: $("msg"), action: $("action"),
+        actionLabel: $("action-label"), fill: $("timer-fill"), card: $("game-card")
+      };
+      let score = 0;
+      let currentAnswer = 0;
+      let active = false;
+      let locked = true;
+      let deadline = 0;
+      let timer = null;
+      let best = readBest();
+      ui.best.textContent = best;
+
+      function readBest() {
+        try { return Math.max(0, Number(localStorage.getItem(bestKey)) || 0); }
+        catch (_) { return 0; }
+      }
+      function saveBest(value) {
+        try { localStorage.setItem(bestKey, String(value)); } catch (_) { /* Storage may be unavailable. */ }
+      }
+      function setMessage(text, kind = "") {
+        ui.msg.textContent = text;
+        ui.msg.className = `message${kind ? ` ${kind}` : ""}`;
+      }
+      function shuffle(values) {
+        for (let i = values.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [values[i], values[j]] = [values[j], values[i]];
+        }
+        return values;
+      }
+      function makeChoices(answer) {
+        const choices = new Set([answer]);
+        const spread = Math.max(5, Math.ceil(answer * 0.18));
+        while (choices.size < 4) {
+          const offset = Math.floor(Math.random() * (spread * 2 + 1)) - spread;
+          if (offset !== 0 && answer + offset >= 0) choices.add(answer + offset);
+        }
+        return shuffle([...choices]);
+      }
+      function nextQuestion() {
+        locked = false;
+        const a = Math.floor(Math.random() * 15) + 2;
+        const b = Math.floor(Math.random() * 12) + 2;
+        const useMul = score >= 5 && Math.random() < 0.45;
+        currentAnswer = useMul ? a * b : a + b;
+        ui.kicker.textContent = useMul ? "जल्दी से गुणा करो" : "जल्दी से जोड़ो";
+        ui.question.textContent = "";
+        const left = document.createElement("span");
+        left.textContent = a;
+        const operator = document.createElement("span");
+        operator.className = "operator";
+        operator.textContent = useMul ? " × " : " + ";
+        const right = document.createElement("span");
+        right.textContent = b;
+        ui.question.append(left, operator, right);
+        ui.hint.textContent = "सही जवाब पर टैप करो";
+        ui.options.replaceChildren();
+        makeChoices(currentAnswer).forEach((value, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "option";
+          button.dataset.answer = String(value);
+          button.setAttribute("aria-label", `जवाब ${value}, विकल्प ${index + 1}`);
+          const number = document.createElement("span");
+          number.className = "option-number";
+          number.textContent = String(index + 1);
+          button.append(number, document.createTextNode(String(value)));
+          button.addEventListener("click", () => answerQuestion(value, button));
+          ui.options.append(button);
+        });
+        ui.options.classList.remove("hidden");
+        ui.action.classList.add("hidden");
+      }
+      function answerQuestion(value, button) {
+        if (!active || locked) return;
+        locked = true;
+        const buttons = [...ui.options.querySelectorAll("button")];
+        buttons.forEach((choice) => { choice.disabled = true; });
+        if (value === currentAnswer) {
+          score++;
+          ui.score.textContent = score;
+          ui.streak.textContent = score;
+          button.classList.add("correct");
+          setMessage("बिल्कुल सही! +1 पॉइंट", "good");
+        } else {
+          button.classList.add("wrong");
+          const correct = buttons.find((choice) => Number(choice.dataset.answer) === currentAnswer);
+          if (correct) correct.classList.add("correct");
+          ui.card.classList.remove("shake");
+          void ui.card.offsetWidth;
+          ui.card.classList.add("shake");
+          setMessage(`सही जवाब ${currentAnswer} था — अगला सवाल!`, "bad");
+        }
+        window.setTimeout(() => { if (active) nextQuestion(); }, 420);
+      }
+      function finishGame() {
+        active = false;
+        locked = true;
+        window.clearInterval(timer);
+        timer = null;
+        ui.time.textContent = "0";
+        ui.fill.style.width = "0%";
+        ui.fill.style.background = "#fa7588";
+        ui.options.replaceChildren();
+        ui.options.classList.add("hidden");
+        ui.kicker.textContent = "समय पूरा हुआ!";
+        ui.question.textContent = score > 0 ? `${score} पॉइंट${score === 1 ? "" : "्स"}` : "कोई बात नहीं!";
+        ui.hint.textContent = score > best ? "नया बेस्ट स्कोर — कमाल कर दिया!" : "एक और राउंड खेलकर देखो";
+        setMessage(score === 0 ? "अगली बार और तेज़!" : "बहुत बढ़िया खेला!", score > 0 ? "good" : "");
+        if (score > best) {
+          best = score;
+          saveBest(best);
+          ui.best.textContent = best;
+        }
+        ui.actionLabel.textContent = "फिर से खेलें";
+        ui.action.classList.remove("hidden");
+      }
+      function updateTimer() {
+        const remaining = Math.max(0, deadline - Date.now());
+        const seconds = Math.ceil(remaining / 1000);
+        ui.time.textContent = seconds;
+        ui.fill.style.width = `${(remaining / (DURATION * 1000)) * 100}%`;
+        if (seconds <= 5) ui.fill.style.background = "#fa7588";
+        if (remaining <= 0) finishGame();
+      }
+      function startGame() {
+        window.clearInterval(timer);
+        score = 0;
+        active = true;
+        locked = false;
+        deadline = Date.now() + DURATION * 1000;
+        ui.score.textContent = "0";
+        ui.streak.textContent = "0";
+        ui.time.textContent = String(DURATION);
+        ui.fill.style.width = "100%";
+        ui.fill.style.background = "linear-gradient(90deg, var(--lime), #8edc85)";
+        setMessage("सही जवाब चुनकर पॉइंट बनाओ।");
+        nextQuestion();
+        timer = window.setInterval(updateTimer, 100);
+      }
+      ui.action.addEventListener("click", startGame);
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!active && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          startGame();
+          return;
+        }
+        if (!active || locked || !/^[1-4]$/.test(event.key)) return;
+        const choice = ui.options.querySelectorAll("button")[Number(event.key) - 1];
+        if (choice) choice.click();
+      });
+    })();
+  </script>
+</body>
+</html>
